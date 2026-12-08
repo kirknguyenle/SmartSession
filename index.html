@@ -187,6 +187,7 @@
     .note-card.selected-card {
       border: 2px solid var(--laf-maroon) !important;
       box-shadow: 0 10px 26px rgba(128, 0, 0, 0.16) !important;
+      z-index: 25 !important;
     }
 
     /* Seamless Borderless Image Card */
@@ -205,7 +206,6 @@
     }
 
     /* Auto-Hiding Card Header Bar */
-    /* Auto-Hiding Card Header Bar (Persistent when selected + bridged hover gap) */
     .card-header-bar {
       position: absolute;
       top: -30px;
@@ -229,14 +229,6 @@
       box-shadow: 0 4px 12px rgba(200, 201, 204, 0.1);
       cursor: grab;
     }
-    .card-header-bar::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -8px;
-      height: 8px;
-    }
     .card-header-bar:active {
       cursor: grabbing;
     }
@@ -249,7 +241,7 @@
       transform: translateY(0);
     }
 
-    /* Image Floating Action Pill (Persistent when selected + bridged hover gap) */
+    /* Image Floating Action Pill */
     .image-floating-pill {
       position: absolute;
       top: -32px;
@@ -266,14 +258,6 @@
       pointer-events: none;
       transition: opacity 0.14s ease;
       z-index: 32;
-    }
-    .image-floating-pill::after {
-      content: "";
-      position: absolute;
-      left: -8px;
-      right: 0;
-      bottom: -10px;
-      height: 10px;
     }
     .note-card.card-image:hover .image-floating-pill,
     .note-card.card-image.selected-card .image-floating-pill {
@@ -295,7 +279,7 @@
       padding: 14px 18px;
       font-size: 15px;
       line-height: 1.6;
-      color: #1e293b;
+      color: #dee2e9;
     }
     .markdown-rendered h1 {
       font-size: 1.55rem;
@@ -325,7 +309,7 @@
       list-style-type: disc;
       padding-left: 1.4rem;
       margin: 0.3rem 0 0.6rem 0;
-    }4
+    }
     .markdown-rendered ol {
       list-style-type: decimal;
       padding-left: 1.4rem;
@@ -340,7 +324,7 @@
       padding: 6px 12px;
       margin: 0.4rem 0;
       border-radius: 0 8px 8px 0;
-      color: #334155;
+      color: #2d3138;
     }
     .markdown-rendered table {
       width: 100%;
@@ -349,7 +333,7 @@
       font-size: 13.5px;
     }
     .markdown-rendered th, .markdown-rendered td {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #e3e5e7;
       padding: 5px 8px;
       text-align: left;
     }
@@ -364,7 +348,7 @@
       width: 100%;
       min-height: 120px;
       flex: 1 1 auto;
-      background: #1e293b;
+      background: #d4d4d4;
       overflow: hidden;
     }
     .code-highlight-pre,
@@ -1324,8 +1308,7 @@
       editingSvgCardId: null,
       pendingCodeOutputCardId: null,
       pendingCodeResourceCardId: null,
-      pendingIframeSnapshotCardId: null,
-      copiedCard: null
+      pendingIframeSnapshotCardId: null
     };
 
     function buildDefault15WeekNotebook() {
@@ -1549,69 +1532,27 @@
       return null;
     }
 
-    // //ORIGINAL SAVE FUNCTION
-    // let idbSaveTimer = null;
-    // function saveNotebookToLocalStorage() {
-    //   clearTimeout(idbSaveTimer);
-    //   idbSaveTimer = setTimeout(async () => {
-    //     try {
-    //       await writeNotebookToIDB(appState.notebook);
-    //       const approxMb = (new Blob([JSON.stringify(appState.notebook)]).size / (1024 * 1024)).toFixed(1);
-    //       const lbl = document.getElementById('storage-status-label');
-    //       if (lbl) {
-    //         lbl.textContent = `IndexedDB (${approxMb} MB) • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-    //       }
-    //     } catch (err) {
-    //       console.warn('IndexedDB save warning:', err);
-    //       try {
-    //         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.notebook));
-    //       } catch (_) {
-    //         showToast('Browser storage full — please export a JSON backup');
-    //       }
-    //     }
-    //   }, 180);
-    // }
-
     let idbSaveTimer = null;
-    let idbSaveDirty = false;
-
-    async function flushNotebookToIDBNow() {
-      if (idbSaveTimer) {
-        clearTimeout(idbSaveTimer);
-        idbSaveTimer = null;
-      }
-      if (!idbSaveDirty || !appState.notebook) return;
-      idbSaveDirty = false;
-      try {
-        await writeNotebookToIDB(appState.notebook);
-        const lbl = document.getElementById('storage-status-label');
-        if (lbl) {
-          lbl.textContent = `Saved • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-        }
-      } catch (err) {
-        console.warn('IndexedDB save warning:', err);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.notebook));
-        } catch (_) {
-          showToast('Browser storage full — please export a JSON backup');
-        }
-      }
-    }
-
-    function saveNotebookToLocalStorage(delayMs = 1500) {
-      idbSaveDirty = true;
+    function saveNotebookToLocalStorage() {
       clearTimeout(idbSaveTimer);
-      idbSaveTimer = setTimeout(() => {
-        void flushNotebookToIDBNow();
-      }, delayMs);
+      idbSaveTimer = setTimeout(async () => {
+        try {
+          await writeNotebookToIDB(appState.notebook);
+          const approxMb = (new Blob([JSON.stringify(appState.notebook)]).size / (1024 * 1024)).toFixed(1);
+          const lbl = document.getElementById('storage-status-label');
+          if (lbl) {
+            lbl.textContent = `IndexedDB (${approxMb} MB) • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+          }
+        } catch (err) {
+          console.warn('IndexedDB save warning:', err);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.notebook));
+          } catch (_) {
+            showToast('Browser storage full — please export a JSON backup');
+          }
+        }
+      }, 180);
     }
-
-    window.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') void flushNotebookToIDBNow();
-    });
-    window.addEventListener('beforeunload', () => {
-      void flushNotebookToIDBNow();
-    });
 
     async function autoDiscoverManifestIfFresh(hadExistingData) {
       const params = new URLSearchParams(window.location.search);
@@ -1968,16 +1909,6 @@
           e.stopPropagation();
           addPageToSection(section.id);
         };
-        // rename section functionality
-        const renSecBtn = document.createElement('button');
-        renSecBtn.type = 'button';
-        renSecBtn.className = 'px-1 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-slate-700 hover:bg-slate-200 opacity-0 group-hover:opacity-100 transition cursor-pointer';
-        renSecBtn.textContent = '✎';
-        renSecBtn.title = 'Rename Unit';
-        renSecBtn.onclick = (e) => {
-          e.stopPropagation();
-          renameSectionInline(section);
-        };
         const delSecBtn = document.createElement('button');
         delSecBtn.type = 'button';
         delSecBtn.className = 'px-1 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition cursor-pointer';
@@ -1991,7 +1922,6 @@
         chev.className = 'text-[10px] text-slate-400 font-bold px-1';
         chev.textContent = section.expanded ? '▾' : '▸';
         right.appendChild(addPgBtn);
-        right.appendChild(renSecBtn);
         right.appendChild(delSecBtn);
         right.appendChild(chev);
 
@@ -2392,29 +2322,6 @@
       input.onblur = commit;
     }
 
-    function renameSectionInline(section) {
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.value = section.title;
-      input.className = 'fixed top-16 left-1/2 -translate-x-1/2 z-[130] px-3 py-2 rounded-xl border-2 border-[#800000] bg-white shadow-2xl text-xs font-bold text-slate-900 w-72';
-      document.body.appendChild(input);
-      input.focus();
-      input.select();
-      const commit = () => {
-        if (input.value.trim()) {
-          section.title = input.value.trim();
-          saveNotebookToLocalStorage();
-          renderNotebookTree();
-        }
-        input.remove();
-      };
-      input.onkeydown = (e) => {
-        if (e.key === 'Enter') commit();
-        if (e.key === 'Escape') input.remove();
-      };
-      input.onblur = commit;
-    }
-
     /* -----------------------------------------------------------------------
        5. SLIDE & WORKSPACE RENDERING ENGINE
        ----------------------------------------------------------------------- */
@@ -2601,9 +2508,8 @@
         // Cards Layer
         const cardsLayer = document.createElement('div');
         cardsLayer.className = 'cards-layer';
-        (slide.cards || []).forEach((card, cardIdx) => {
-          card.zIndex = cardIdx + 1;
-          const cardEl = createCardElement(card, slide, cardIdx);
+        (slide.cards || []).forEach(card => {
+          const cardEl = createCardElement(card, slide);
           cardsLayer.appendChild(cardEl);
         });
         sheet.appendChild(cardsLayer);
@@ -2637,72 +2543,15 @@
     /* -----------------------------------------------------------------------
        6. CONTENT CARD FACTORY (MARKDOWN, LIVE CODE, SEAMLESS IMAGE, SVG, SIM)
        ----------------------------------------------------------------------- */
-    //for card copying:
-    function copySelectedCard(explicitCard = null) {
-      let target = explicitCard;
-      if (!target && appState.selectedCardId) {
-        const pg = getActivePage();
-        if (pg) {
-          for (const sl of pg.slides) {
-            const found = (sl.cards || []).find(c => c.id === appState.selectedCardId);
-            if (found) {
-              target = found;
-              break;
-            }
-          }
-        }
-      }
-      if (!target) return false;
-      appState.copiedCard = JSON.parse(JSON.stringify(target));
-      showToast(`Copied "${target.title || target.type}" — switch slides and press Ctrl+V`);
-      return true;
-    }
-
-    function pasteCopiedCardToActiveSlide() {
-      if (!appState.copiedCard) return false;
-      const sl = getTargetSlideForInsertion();
-      if (!sl) return false;
-
-      const clone = JSON.parse(JSON.stringify(appState.copiedCard));
-      clone.id = 'card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
-      // Offset slightly so pasting onto the same slide doesn't hide the original
-      clone.x = Math.min(900, (clone.x || 40) + 24);
-      clone.y = Math.min(600, (clone.y || 40) + 24);
-
-      if (!Array.isArray(sl.cards)) sl.cards = [];
-      sl.cards.push(clone);
-      appState.selectedCardId = clone.id;
-      saveNotebookToLocalStorage();
-      renderActivePageSlides();
-      showToast(`Pasted "${clone.title || clone.type}" onto Slide ${appState.activeSlideIndex + 1}`);
-      return true;
-    }
-
-
-    //for card layering
-    function moveCardLayer(slide, cardId, delta) {
-      if (!slide || !Array.isArray(slide.cards)) return;
-      const idx = slide.cards.findIndex(c => c.id === cardId);
-      const nextIdx = idx + delta;
-      if (idx === -1 || nextIdx < 0 || nextIdx >= slide.cards.length) return;
-      const [moved] = slide.cards.splice(idx, 1);
-      slide.cards.splice(nextIdx, 0, moved);
-      appState.selectedCardId = cardId;
-      saveNotebookToLocalStorage();
-      renderActivePageSlides();
-      showToast(delta > 0 ? 'Brought card forward' : 'Sent card backward');
-    }
-
-    function createCardElement(card, slide, cardIdx = 0) {
-          const el = document.createElement('div');
-          const isSelected = appState.selectedCardId === card.id;
-          el.className = `note-card card-${card.type} ${isSelected ? 'selected-card' : ''}`;
-          el.dataset.cardId = card.id;
-          el.style.left = (card.x || 40) + 'px';
-          el.style.top = (card.y || 40) + 'px';
-          el.style.width = (card.w || 360) + 'px';
-          el.style.height = (card.h || 220) + 'px';
-          el.style.zIndex = String(10 + cardIdx);
+    function createCardElement(card, slide) {
+      const el = document.createElement('div');
+      const isSelected = appState.selectedCardId === card.id;
+      el.className = `note-card card-${card.type} ${isSelected ? 'selected-card' : ''}`;
+      el.dataset.cardId = card.id;
+      el.style.left = (card.x || 40) + 'px';
+      el.style.top = (card.y || 40) + 'px';
+      el.style.width = (card.w || 360) + 'px';
+      el.style.height = (card.h || 220) + 'px';
 
       el.addEventListener('pointerdown', (e) => {
         if (isInkToolActive() || appState.isPinching) return;
@@ -2714,34 +2563,6 @@
           });
         }
       });
-
-      const makeLayerBtns = (btnClass) => {
-      const idx = (slide.cards || []).findIndex(c => c.id === card.id);
-
-      const downBtn = document.createElement('button');
-      downBtn.type = 'button';
-      downBtn.className = `${btnClass} ${idx <= 0 ? 'opacity-35 cursor-not-allowed' : ''}`;
-      downBtn.textContent = '↓';
-      downBtn.title = 'Send Backward (Lower Layer)';
-      downBtn.disabled = idx <= 0;
-      downBtn.onclick = (e) => {
-        e.stopPropagation();
-        moveCardLayer(slide, card.id, -1);
-      };
-
-      const upBtn = document.createElement('button');
-      upBtn.type = 'button';
-      upBtn.className = `${btnClass} ${idx >= (slide.cards || []).length - 1 ? 'opacity-35 cursor-not-allowed' : ''}`;
-      upBtn.textContent = '↑';
-      upBtn.title = 'Bring Forward (Raise Layer)';
-      upBtn.disabled = idx >= (slide.cards || []).length - 1;
-      upBtn.onclick = (e) => {
-        e.stopPropagation();
-        moveCardLayer(slide, card.id, 1);
-      };
-
-      return [downBtn, upBtn];
-    };
 
       if (card.type === 'image') {
         const pill = document.createElement('div');
@@ -2780,8 +2601,6 @@
           e.stopPropagation();
           deleteCardFromSlide(slide, card.id);
         };
-        makeLayerBtns('px-1.5 py-0.5 rounded-full text-[11px] font-bold text-slate-600 hover:bg-slate-100 cursor-pointer')
-      .forEach(b => pill.appendChild(b));
         pill.appendChild(delBtn);
         el.appendChild(pill);
 
@@ -2980,8 +2799,6 @@
         e.stopPropagation();
         deleteCardFromSlide(slide, card.id);
       };
-      makeLayerBtns('px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer')
-    .forEach(b => actions.appendChild(b));
       actions.appendChild(delBtn);
 
       header.appendChild(actions);
@@ -3438,170 +3255,16 @@
       return d;
     }
 
-    // function attachInkPointerHandlers(svg, slide) {
-    //   let drawing = false;
-    //   let currentStroke = null;
-    //   let currentPathEl = null;
-    //   let lassoPoints = [];
-    //   let lassoPolyEl = null;
-    //
-    //   const getSlideCoords = (e) => {
-    //     const rect = svg.getBoundingClientRect();
-    //     const dims = PAGE_DIMENSIONS[slide.format || '16:9'] || PAGE_DIMENSIONS['16:9'];
-    //     return {
-    //       x: ((e.clientX - rect.left) / rect.width) * dims.width,
-    //       y: ((e.clientY - rect.top) / rect.height) * dims.height
-    //     };
-    //   };
-    //
-    //   svg.addEventListener('pointerdown', (e) => {
-    //     if (!isInkToolActive() || appState.isPinching) return;
-    //     if (appState.penOnlyMode && e.pointerType === 'touch') return;
-    //     if (e.pointerType === 'touch' && !e.isPrimary) {
-    //       if (currentPathEl) currentPathEl.remove();
-    //       if (lassoPolyEl) lassoPolyEl.remove();
-    //       drawing = false;
-    //       currentStroke = null;
-    //       currentPathEl = null;
-    //       lassoPolyEl = null;
-    //       return;
-    //     }
-    //     e.stopPropagation();
-    //     e.preventDefault();
-    //     svg.setPointerCapture(e.pointerId);
-    //
-    //     const isHardwareEraser = (e.buttons === 32 || e.buttons === 2 || e.button === 5 || e.button === 2);
-    //     const effectiveTool = isHardwareEraser ? 'eraser' : appState.tool;
-    //
-    //     const pt = getSlideCoords(e);
-    //
-    //     if (effectiveTool === 'eraser') {
-    //       eraseStrokesNearPoint(svg, slide, pt);
-    //       drawing = true;
-    //       currentStroke = { isEraser: true };
-    //       return;
-    //     }
-    //
-    //     if (effectiveTool === 'lasso') {
-    //       drawing = true;
-    //       lassoPoints = [pt];
-    //       const svgNS = 'http://www.w3.org/2000/svg';
-    //       lassoPolyEl = document.createElementNS(svgNS, 'polyline');
-    //       lassoPolyEl.setAttribute('fill', 'rgba(128,0,0,0.08)');
-    //       lassoPolyEl.setAttribute('stroke', '#800000');
-    //       lassoPolyEl.setAttribute('stroke-width', '2');
-    //       lassoPolyEl.setAttribute('stroke-dasharray', '6 4');
-    //       svg.appendChild(lassoPolyEl);
-    //       return;
-    //     }
-    //
-    //     drawing = true;
-    //     const isHighlighter = effectiveTool === 'highlighter';
-    //     const pressureFactor = (e.pointerType === 'pen' && e.pressure > 0) ? (0.75 + e.pressure * 0.65) : 1;
-    //     currentStroke = {
-    //       id: 'st-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-    //       color: appState.inkColor,
-    //       width: isHighlighter ? Math.max(14, appState.inkWidth * 4.5) : +(appState.inkWidth * pressureFactor).toFixed(2),
-    //       isHighlighter,
-    //       points: [pt]
-    //     };
-    //
-    //     const svgNS = 'http://www.w3.org/2000/svg';
-    //     currentPathEl = document.createElementNS(svgNS, 'path');
-    //     currentPathEl.setAttribute('fill', 'none');
-    //     currentPathEl.setAttribute('stroke', currentStroke.color);
-    //     currentPathEl.setAttribute('stroke-width', String(currentStroke.width));
-    //     currentPathEl.setAttribute('stroke-linecap', 'round');
-    //     currentPathEl.setAttribute('stroke-linejoin', 'round');
-    //     if (isHighlighter) currentPathEl.setAttribute('stroke-opacity', '0.32');
-    //     svg.appendChild(currentPathEl);
-    //   });
-    //
-    //   svg.addEventListener('pointermove', (e) => {
-    //     if (!drawing) return;
-    //     if (appState.isPinching) {
-    //       if (currentPathEl) currentPathEl.remove();
-    //       if (lassoPolyEl) lassoPolyEl.remove();
-    //       drawing = false;
-    //       currentStroke = null;
-    //       currentPathEl = null;
-    //       lassoPolyEl = null;
-    //       return;
-    //     }
-    //     const pt = getSlideCoords(e);
-    //
-    //     if (currentStroke && currentStroke.isEraser) {
-    //       eraseStrokesNearPoint(svg, slide, pt);
-    //       return;
-    //     }
-    //
-    //     if (lassoPolyEl) {
-    //       lassoPoints.push(pt);
-    //       lassoPolyEl.setAttribute('points', lassoPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
-    //       return;
-    //     }
-    //
-    //     if (currentStroke && currentPathEl) {
-    //       currentStroke.points.push(pt);
-    //       currentPathEl.setAttribute('d', pointsToSmoothSvgPath(currentStroke.points));
-    //     }
-    //   });
-    //
-    //   const finishStroke = () => {
-    //     if (!drawing) return;
-    //     drawing = false;
-    //
-    //     if (lassoPolyEl) {
-    //       lassoPolyEl.remove();
-    //       lassoPolyEl = null;
-    //       finalizeLassoSelection(slide, lassoPoints);
-    //       lassoPoints = [];
-    //       return;
-    //     }
-    //
-    //     if (currentStroke && !currentStroke.isEraser && currentStroke.points.length >= 2) {
-    //       if (!Array.isArray(slide.strokes)) slide.strokes = [];
-    //       slide.strokes.push(currentStroke);
-    //       appState.undoStack.push({ slideId: slide.id, stroke: currentStroke });
-    //       appState.redoStack = [];
-    //       saveNotebookToLocalStorage();
-    //     }
-    //     currentStroke = null;
-    //     currentPathEl = null;
-    //   };
-    //
-    //   svg.addEventListener('pointerup', finishStroke);
-    //   svg.addEventListener('pointercancel', finishStroke);
-    // }
-
-    // function eraseStrokesNearPoint(svg, slide, pt) {
-    //   if (!Array.isArray(slide.strokes) || !slide.strokes.length) return;
-    //   const radius = 16;
-    //   const before = slide.strokes.length;
-    //   slide.strokes = slide.strokes.filter(st => {
-    //     return !(st.points || []).some(p => Math.hypot(p.x - pt.x, p.y - pt.y) <= radius);
-    //   });
-    //   if (slide.strokes.length !== before) {
-    //     renderStrokesIntoSvg(svg, slide.strokes);
-    //     saveNotebookToLocalStorage();
-    //   }
-    // }
     function attachInkPointerHandlers(svg, slide) {
       let drawing = false;
       let currentStroke = null;
       let currentPathEl = null;
-      let committedPathPrefix = '';
-      let eraserModified = false;
       let lassoPoints = [];
       let lassoPolyEl = null;
 
-      // Cache bounding rect at stroke start so pointermove doesn't force layout reflow
-      let cachedRect = null;
-      let cachedDims = null;
-
       const getSlideCoords = (e) => {
-        const rect = cachedRect || svg.getBoundingClientRect();
-        const dims = cachedDims || PAGE_DIMENSIONS[slide.format || '16:9'] || PAGE_DIMENSIONS['16:9'];
+        const rect = svg.getBoundingClientRect();
+        const dims = PAGE_DIMENSIONS[slide.format || '16:9'] || PAGE_DIMENSIONS['16:9'];
         return {
           x: ((e.clientX - rect.left) / rect.width) * dims.width,
           y: ((e.clientY - rect.top) / rect.height) * dims.height
@@ -3624,15 +3287,13 @@
         e.preventDefault();
         svg.setPointerCapture(e.pointerId);
 
-        cachedRect = svg.getBoundingClientRect();
-        cachedDims = PAGE_DIMENSIONS[slide.format || '16:9'] || PAGE_DIMENSIONS['16:9'];
-
         const isHardwareEraser = (e.buttons === 32 || e.buttons === 2 || e.button === 5 || e.button === 2);
         const effectiveTool = isHardwareEraser ? 'eraser' : appState.tool;
+
         const pt = getSlideCoords(e);
 
         if (effectiveTool === 'eraser') {
-          eraserModified = eraseStrokesNearPoint(svg, slide, pt, false) || eraserModified;
+          eraseStrokesNearPoint(svg, slide, pt);
           drawing = true;
           currentStroke = { isEraser: true };
           return;
@@ -3661,7 +3322,6 @@
           isHighlighter,
           points: [pt]
         };
-        committedPathPrefix = `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
 
         const svgNS = 'http://www.w3.org/2000/svg';
         currentPathEl = document.createElementNS(svgNS, 'path');
@@ -3671,7 +3331,6 @@
         currentPathEl.setAttribute('stroke-linecap', 'round');
         currentPathEl.setAttribute('stroke-linejoin', 'round');
         if (isHighlighter) currentPathEl.setAttribute('stroke-opacity', '0.32');
-        currentPathEl.dataset.strokeId = currentStroke.id;
         svg.appendChild(currentPathEl);
       });
 
@@ -3684,56 +3343,30 @@
           currentStroke = null;
           currentPathEl = null;
           lassoPolyEl = null;
-          cachedRect = null;
+          return;
+        }
+        const pt = getSlideCoords(e);
+
+        if (currentStroke && currentStroke.isEraser) {
+          eraseStrokesNearPoint(svg, slide, pt);
           return;
         }
 
-        // Use coalesced events on Surface Pen / S Pen / Apple Pencil for buttery curves
-        const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
+        if (lassoPolyEl) {
+          lassoPoints.push(pt);
+          lassoPolyEl.setAttribute('points', lassoPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+          return;
+        }
 
-        for (const ev of events) {
-          const pt = getSlideCoords(ev);
-
-          if (currentStroke && currentStroke.isEraser) {
-            eraserModified = eraseStrokesNearPoint(svg, slide, pt, false) || eraserModified;
-            continue;
-          }
-
-          if (lassoPolyEl) {
-            lassoPoints.push(pt);
-            lassoPolyEl.setAttribute('points', lassoPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
-            continue;
-          }
-
-          if (currentStroke && currentPathEl) {
-            const pts = currentStroke.points;
-            const prev = pts[pts.length - 1];
-            // Skip sub-pixel noise
-            if (Math.hypot(pt.x - prev.x, pt.y - prev.y) < 0.4) continue;
-
-            pts.push(pt);
-            const n = pts.length;
-            if (n >= 3) {
-              const pPrev = pts[n - 2];
-              const midX = (pPrev.x + pt.x) / 2;
-              const midY = (pPrev.y + pt.y) / 2;
-              committedPathPrefix += ` Q ${pPrev.x.toFixed(1)} ${pPrev.y.toFixed(1)}, ${midX.toFixed(1)} ${midY.toFixed(1)}`;
-            }
-            currentPathEl.setAttribute('d', `${committedPathPrefix} L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
-          }
+        if (currentStroke && currentPathEl) {
+          currentStroke.points.push(pt);
+          currentPathEl.setAttribute('d', pointsToSmoothSvgPath(currentStroke.points));
         }
       });
 
       const finishStroke = () => {
         if (!drawing) return;
         drawing = false;
-        cachedRect = null;
-        cachedDims = null;
-
-        if (eraserModified) {
-          eraserModified = false;
-          saveNotebookToLocalStorage(1500);
-        }
 
         if (lassoPolyEl) {
           lassoPolyEl.remove();
@@ -3748,21 +3381,18 @@
           slide.strokes.push(currentStroke);
           appState.undoStack.push({ slideId: slide.id, stroke: currentStroke });
           appState.redoStack = [];
-          saveNotebookToLocalStorage(1500);
-        } else if (currentPathEl) {
-          currentPathEl.remove();
+          saveNotebookToLocalStorage();
         }
         currentStroke = null;
         currentPathEl = null;
-        committedPathPrefix = '';
       };
 
       svg.addEventListener('pointerup', finishStroke);
       svg.addEventListener('pointercancel', finishStroke);
     }
 
-    function eraseStrokesNearPoint(svg, slide, pt, persistNow = true) {
-      if (!Array.isArray(slide.strokes) || !slide.strokes.length) return false;
+    function eraseStrokesNearPoint(svg, slide, pt) {
+      if (!Array.isArray(slide.strokes) || !slide.strokes.length) return;
       const radius = 16;
       const before = slide.strokes.length;
       slide.strokes = slide.strokes.filter(st => {
@@ -3770,10 +3400,8 @@
       });
       if (slide.strokes.length !== before) {
         renderStrokesIntoSvg(svg, slide.strokes);
-        if (persistNow) saveNotebookToLocalStorage(1500);
-        return true;
+        saveNotebookToLocalStorage();
       }
-      return false;
     }
 
     function finalizeLassoSelection(slide, poly) {
@@ -3854,30 +3482,6 @@
       sheet.appendChild(box);
     }
 
-    // function undoStroke() {
-    //   const pg = getActivePage();
-    //   if (!pg) return;
-    //   const slide = pg.slides[appState.activeSlideIndex];
-    //   if (!slide || !Array.isArray(slide.strokes) || !slide.strokes.length) return;
-    //   const popped = slide.strokes.pop();
-    //   appState.redoStack.push({ slideId: slide.id, stroke: popped });
-    //   saveNotebookToLocalStorage();
-    //   renderActivePageSlides();
-    // }
-    //
-    // function redoStroke() {
-    //   const pg = getActivePage();
-    //   if (!pg || !appState.redoStack.length) return;
-    //   const item = appState.redoStack.pop();
-    //   const slide = pg.slides.find(s => s.id === item.slideId) || pg.slides[appState.activeSlideIndex];
-    //   if (slide) {
-    //     if (!Array.isArray(slide.strokes)) slide.strokes = [];
-    //     slide.strokes.push(item.stroke);
-    //     saveNotebookToLocalStorage();
-    //     renderActivePageSlides();
-    //   }
-    // }
-
     function undoStroke() {
       const pg = getActivePage();
       if (!pg) return;
@@ -3885,12 +3489,8 @@
       if (!slide || !Array.isArray(slide.strokes) || !slide.strokes.length) return;
       const popped = slide.strokes.pop();
       appState.redoStack.push({ slideId: slide.id, stroke: popped });
-      saveNotebookToLocalStorage(1500);
-
-      // Fast SVG-only update (avoids re-rendering MathJax/Prism cards)
-      const svg = document.querySelector(`.ink-svg-layer[data-slide-id="${slide.id}"]`);
-      if (svg) renderStrokesIntoSvg(svg, slide.strokes);
-      else renderActivePageSlides();
+      saveNotebookToLocalStorage();
+      renderActivePageSlides();
     }
 
     function redoStroke() {
@@ -3901,11 +3501,8 @@
       if (slide) {
         if (!Array.isArray(slide.strokes)) slide.strokes = [];
         slide.strokes.push(item.stroke);
-        saveNotebookToLocalStorage(1500);
-
-        const svg = document.querySelector(`.ink-svg-layer[data-slide-id="${slide.id}"]`);
-        if (svg) renderStrokesIntoSvg(svg, slide.strokes);
-        else renderActivePageSlides();
+        saveNotebookToLocalStorage();
+        renderActivePageSlides();
       }
     }
 
@@ -3940,13 +3537,7 @@
         const scale = Math.min(1.15, Math.max(0.28, Math.min((vpW - padX) / dims.width, (vpH - padY) / dims.height)));
         appState.zoom = scale;
         appState.panX = Math.max(16, (vpW - dims.width * scale) / 2 - 60 * scale);
-
-        // Scroll vertically to the active slide instead of jumping back to Slide 1
-        const stageTopPad = 40;
-        const slideGap = 44;
-        const slideOffsetY = stageTopPad + appState.activeSlideIndex * (dims.height + slideGap);
-        const centeredTopMargin = Math.max(12, (vpH - dims.height * scale) / 2);
-        appState.panY = centeredTopMargin - slideOffsetY * scale;
+        appState.panY = 10;
       }
       applyViewportTransform();
     }
@@ -4114,37 +3705,9 @@
       }
     }
 
-    // function togglePresentationInk() {
-    //   appState.presentationInkActive = !appState.presentationInkActive;
-    //   if (appState.presentationInkActive && !['pen', 'highlighter', 'eraser'].includes(appState.tool)) {
-    //     appState.tool = 'pen';
-    //   }
-    //   const btn = document.getElementById('presenter-ink-toggle-btn');
-    //   const palette = document.getElementById('presentation-ink-palette');
-    //   if (btn) {
-    //     btn.style.backgroundColor = appState.presentationInkActive ? '#800000' : '';
-    //   }
-    //   if (palette) {
-    //     palette.classList.toggle('palette-open', appState.presentationInkActive);
-    //   }
-    //   document.querySelectorAll('.ink-svg-layer').forEach(svg => {
-    //     svg.classList.toggle('ink-active', appState.presentationInkActive);
-    //   });
-    // }
-    //
-    // function setPresentationInkTool(toolName) {
-    //   appState.tool = toolName;
-    //   appState.presentationInkActive = true;
-    //   ['pen', 'highlighter', 'eraser'].forEach(t => {
-    //     const b = document.getElementById(`pres-tool-${t}`);
-    //     if (b) b.classList.toggle('active-tool', t === toolName);
-    //   });
-    //   document.querySelectorAll('.ink-svg-layer').forEach(svg => svg.classList.add('ink-active'));
-    // }
     function togglePresentationInk() {
       appState.presentationInkActive = !appState.presentationInkActive;
-      appState.lassoSelection = null;
-      if (appState.presentationInkActive && !['pen', 'highlighter', 'eraser', 'lasso'].includes(appState.tool)) {
+      if (appState.presentationInkActive && !['pen', 'highlighter', 'eraser'].includes(appState.tool)) {
         appState.tool = 'pen';
       }
       const btn = document.getElementById('presenter-ink-toggle-btn');
@@ -4155,9 +3718,6 @@
       if (palette) {
         palette.classList.toggle('palette-open', appState.presentationInkActive);
       }
-      if (appState.presentationInkActive) {
-        setPresentationInkTool(appState.tool);
-      }
       document.querySelectorAll('.ink-svg-layer').forEach(svg => {
         svg.classList.toggle('ink-active', appState.presentationInkActive);
       });
@@ -4165,9 +3725,8 @@
 
     function setPresentationInkTool(toolName) {
       appState.tool = toolName;
-      appState.lassoSelection = null;
       appState.presentationInkActive = true;
-      ['pen', 'highlighter', 'eraser', 'lasso'].forEach(t => {
+      ['pen', 'highlighter', 'eraser'].forEach(t => {
         const b = document.getElementById(`pres-tool-${t}`);
         if (b) b.classList.toggle('active-tool', t === toolName);
       });
@@ -4284,9 +3843,9 @@ wn = 2 * pi;
 y = exp(-zeta * wn * t) .* cos(wn * sqrt(1 - zeta^2) * t);
 
 figure('Color', 'w');
-plot(t, y, 'Color', [0.5 0 0], 'LineWidth', 2); hold('on');
+plot(t, y, 'Color', [0.5 0 0], 'LineWidth', 2); hold on;
 plot(t, exp(-zeta * wn * t), '--', 'Color', [0.4 0.45 0.5], 'LineWidth', 1);
-grid('on');
+grid on;
 xlabel('Time (s)');
 ylabel('Amplitude');
 title('Underdamped Harmonic Response');
@@ -4336,12 +3895,12 @@ plt.show()`;
         id: 'card-' + Date.now(),
         type: 'code',
         title: 'Code Block',
-        language: 'MATLAB',
+        language: 'Python',
         x: 64 + (sl.cards.length % 4) * 24,
         y: 64 + (sl.cards.length % 4) * 24,
         w: 560,
         h: 360,
-        code: getDefaultCodeTemplateForLanguage('MATLAB'),
+        code: getDefaultCodeTemplateForLanguage('Python'),
         dataFiles: [],
         outputImage: null,
         outputText: null
@@ -4672,20 +4231,6 @@ sys.modules['control.matlab'] = _ctrl
         'import matplotlib.pyplot as plt',
         'from numpy import sin, cos, tan, arcsin as asin, arccos as acos, arctan as atan, arctan2 as atan2, sqrt, exp, log, log10, abs, pi, linspace, logspace, zeros, ones, eye, diag, dot, cross',
         'def disp(x): print(x)',
-        'import csv',
-        'from types import SimpleNamespace',
-        'def readtable(filename):',
-        '    with open(filename, "r", encoding="utf-8-sig") as f:',
-        '        reader = csv.DictReader(f)',
-        '        cols = {k.strip(): [] for k in (reader.fieldnames or [])}',
-        '        for row in reader:',
-        '            for k, v in row.items():',
-        '                key = k.strip()',
-        '                try: cols[key].append(float(v))',
-        '                except (ValueError, TypeError): cols[key].append(v)',
-        '    return SimpleNamespace(**{k: np.array(v) if (v and isinstance(v[0], float)) else v for k, v in cols.items()})',
-        'def dlmread(filename, delimiter=",", skiprows=0):',
-        '    return np.loadtxt(filename, delimiter=delimiter, skiprows=int(skiprows))',
         'def fprintf(fmt, *args): print(fmt % args if args else fmt, end="")',
         'def figure(*args, **kwargs): plt.figure(figsize=(6.2, 3.0), dpi=130)',
         'def hold(mode="on"): pass',
@@ -5849,14 +5394,13 @@ json.dumps({
 
         const cardsLayer = document.createElement('div');
         cardsLayer.className = 'cards-layer';
-        (slide.cards || []).forEach((card, cardIdx) => {
+        (slide.cards || []).forEach(card => {
           const cloneCard = document.createElement('div');
           cloneCard.className = `note-card card-${card.type}`;
           cloneCard.style.left = (card.x || 40) + 'px';
           cloneCard.style.top = (card.y || 40) + 'px';
           cloneCard.style.width = (card.w || 360) + 'px';
           cloneCard.style.height = (card.h || 220) + 'px';
-          cloneCard.style.zIndex = String(10 + cardIdx);
 
           const body = document.createElement('div');
           body.className = 'card-body flex flex-col';
@@ -5979,7 +5523,6 @@ json.dumps({
       if (privBadge) privBadge.textContent = `${privateCount} Private Page${privateCount === 1 ? '' : 's'}`;
 
       openModal('sync-modal');
-      void flushNotebookToIDBNow();
     }
 
     function buildSanitizedStudentManifest() {
@@ -6029,9 +5572,7 @@ json.dumps({
     function exportFullNotebookJson() {
       const fullBackup = buildInstructorFullManifest();
       triggerJsonDownload(fullBackup, `${(appState.notebook.courseId || 'engnotes')}-full-backup.json`);
-
       showToast('Exported full instructor JSON backup');
-      void flushNotebookToIDBNow();
     }
 
     function triggerJsonDownload(obj, filename) {
@@ -6051,29 +5592,17 @@ json.dumps({
       e.target.value = '';
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async () => {
+      reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || '{}'));
           if (!parsed || !Array.isArray(parsed.sections)) throw new Error('Invalid notebook JSON');
           appState.notebook = parsed;
           ensureValidSelectionPointers();
-
-          const titleInput = document.getElementById('course-title-input');
-          if (titleInput) titleInput.value = appState.notebook.courseTitle || 'EngNotes Course';
-
-          await writeNotebookToIDB(appState.notebook);
-          idbSaveDirty = false;
+          saveNotebookToLocalStorage();
           renderNotebookTree();
           renderActivePageSlides();
           fitActiveSlideToViewport();
-
-          let privCount = 0;
-          (appState.notebook.sections || []).forEach(s =>
-            (s.subsections || []).forEach(sb =>
-              (sb.pages || []).forEach(p => { if (p.published === false) privCount++; })
-            )
-          );
-          showToast(`Loaded "${parsed.courseTitle || 'Notebook'}" (${privCount} private page${privCount === 1 ? '' : 's'})`);
+          showToast('Imported full notebook JSON');
         } catch (err) {
           showToast('Import failed: ' + err.message);
         }
@@ -6086,15 +5615,12 @@ json.dumps({
       e.target.value = '';
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async () => {
+      reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || '{}'));
-          const replaceAll = parsed.manifestType === 'instructor-complete';
-          mergeManifestIntoNotebook(parsed, replaceAll);
-          await writeNotebookToIDB(appState.notebook);
-          idbSaveDirty = false;
+          mergeManifestIntoNotebook(parsed, false);
           closeModal('sync-modal');
-          showToast(replaceAll ? 'Loaded full Instructor Manifest' : 'Merged manifest into notebook');
+          showToast('Merged manifest into notebook');
         } catch (err) {
           showToast('Merge failed: ' + err.message);
         }
@@ -6252,49 +5778,6 @@ json.dumps({
       }
     }
 
-    async function pullInstructorManifestFromGithub() {
-      const { owner, instructorRepo, instructorPath, token } = readAndPersistGithubFormPrefs();
-      if (!owner || !instructorRepo || !token) {
-        showToast('Enter GitHub Owner, Instructor Repository, and PAT to pull');
-        return;
-      }
-
-      try {
-        showToast(`Pulling ${instructorPath} from ${owner}/${instructorRepo}...`);
-        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(instructorRepo)}/contents/${instructorPath}?ref=main&t=${Date.now()}`;
-        const resp = await fetch(apiUrl, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/vnd.github.raw+json'
-          }
-        });
-        if (!resp.ok) {
-          const errData = await resp.json().catch(() => ({}));
-          throw new Error(errData.message || resp.statusText);
-        }
-        const manifest = await resp.json();
-        if (!manifest || !Array.isArray(manifest.sections)) {
-          throw new Error('Invalid manifest structure in repository');
-        }
-
-        appState.notebook = manifest;
-        ensureValidSelectionPointers();
-        const titleInput = document.getElementById('course-title-input');
-        if (titleInput) titleInput.value = appState.notebook.courseTitle || 'EngNotes Course';
-
-        await writeNotebookToIDB(appState.notebook);
-        idbSaveDirty = false;
-        renderNotebookTree();
-        renderActivePageSlides();
-        fitActiveSlideToViewport();
-        closeModal('sync-modal');
-        showToast(`Pulled full Instructor notebook from ${owner}/${instructorRepo}!`);
-      } catch (err) {
-        console.error('GitHub Pull Error:', err);
-        showToast('GitHub Pull failed: ' + err.message);
-      }
-    }
-
     async function resetToDefaultSemesterTemplate() {
       appState.notebook = buildDefault15WeekNotebook();
       ensureValidSelectionPointers();
@@ -6311,88 +5794,73 @@ json.dumps({
     /* -----------------------------------------------------------------------
        15. GLOBAL CLIPBOARD PASTE, KEYBOARD SHORTCUTS & UTILITIES
        ----------------------------------------------------------------------- */
-       function setupGlobalPasteAndKeyboardShortcuts() {
-         window.addEventListener('paste', (e) => {
-           if (e.clipboardData && e.clipboardData.items) {
-             for (const item of e.clipboardData.items) {
-               if (item.type && item.type.startsWith('image/')) {
-                 const file = item.getAsFile();
-                 if (file) {
-                   e.preventDefault();
-                   readImageFileAndInsertCard(file);
-                   return;
-                 }
-               }
-             }
-           }
+    function setupGlobalPasteAndKeyboardShortcuts() {
+      window.addEventListener('paste', (e) => {
+        if (!e.clipboardData || !e.clipboardData.items) return;
+        for (const item of e.clipboardData.items) {
+          if (item.type && item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              e.preventDefault();
+              readImageFileAndInsertCard(file);
+              return;
+            }
+          }
+        }
+      });
 
-           const activeTag = (document.activeElement && document.activeElement.tagName) || '';
-           if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag) && appState.copiedCard) {
-             e.preventDefault();
-             pasteCopiedCardToActiveSlide();
-           }
-         });
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
 
-         window.addEventListener('keydown', (e) => {
-           const tag = (e.target && e.target.tagName) || '';
-           const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+        if (appState.presentationMode) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            exitPresentationMode();
+          } else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            stepPresentationSlide(1);
+          } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            stepPresentationSlide(-1);
+          }
+          return;
+        }
 
-           if (appState.presentationMode) {
-             if (e.key === 'Escape') {
-               e.preventDefault();
-               exitPresentationMode();
-             } else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
-               e.preventDefault();
-               stepPresentationSlide(1);
-             } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-               e.preventDefault();
-               stepPresentationSlide(-1);
-             }
-             return;
-           }
+        if (isTyping) return;
 
-           if (isTyping) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          undoStroke();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          redoStroke();
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+          if (appState.selectedCardId) {
+            const pg = getActivePage();
+            if (pg) {
+              pg.slides.forEach(sl => deleteCardFromSlide(sl, appState.selectedCardId));
+            }
+          }
+        } else if (e.key.toLowerCase() === 'v') {
+          setTool('select');
+        } else if (e.key.toLowerCase() === 'p') {
+          setTool('pen');
+        } else if (e.key.toLowerCase() === 'h') {
+          setTool('highlighter');
+        } else if (e.key.toLowerCase() === 'e') {
+          setTool('eraser');
+        } else if (e.key.toLowerCase() === 'l') {
+          setTool('lasso');
+        }
+      });
 
-           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-             e.preventDefault();
-             undoStroke();
-           } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
-             e.preventDefault();
-             redoStroke();
-           } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
-             const selText = window.getSelection ? window.getSelection().toString() : '';
-             if (!selText && appState.selectedCardId) {
-               e.preventDefault();
-               copySelectedCard();
-             }
-           } else if (e.key === 'Delete' || e.key === 'Backspace') {
-             if (appState.selectedCardId) {
-               const pg = getActivePage();
-               if (pg) {
-                 pg.slides.forEach(sl => deleteCardFromSlide(sl, appState.selectedCardId));
-               }
-             }
-           } else if (e.key.toLowerCase() === 'v') {
-             setTool('select');
-           } else if (e.key.toLowerCase() === 'p') {
-             setTool('pen');
-           } else if (e.key.toLowerCase() === 'h') {
-             setTool('highlighter');
-           } else if (e.key.toLowerCase() === 'e') {
-             setTool('eraser');
-           } else if (e.key.toLowerCase() === 'l') {
-             setTool('lasso');
-           }
-         });
-
-         document.addEventListener('fullscreenchange', () => {
-           if (!document.fullscreenElement && appState.presentationMode) {
-             exitPresentationMode();
-           }
-         });
-       }
-
-
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && appState.presentationMode) {
+          exitPresentationMode();
+        }
+      });
+    }
 
     function openModal(id) {
       const m = document.getElementById(id);
