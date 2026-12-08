@@ -1,4 +1,6 @@
-# EngNotes Multi-Course Architecture & Workflow
+# SmartSession Dynamic TTRPG Session Control.
+(Forked and modified from EngNotes by Dr Alexander Brown)
+
 
 To ensure every course automatically uses your latest updates to `index.html` without duplicating code across repositories, keep a single centralized `EngNotes` repo and store only the course manifest JSON files (plus any external figures/assets) in your course repositories.
 
@@ -29,4 +31,4 @@ To ensure every course automatically uses your latest updates to `index.html` wi
 Because `index.html` includes built-in `?manifest=` URL discovery (`autoDiscoverManifestIfFresh`), you launch any course by passing its manifest URL to your central EngNotes deployment:
 
 ```text
-https://<username>.github.io/EngNotes/?manifest=https://<username>.github.io/ME377_FA26/course-manifest.json
+https://kirknguyenle.github.io/SmartSession/?manifest=https://kirknguyenle.github.io/GF_Pilots_1/course-manifest.json
