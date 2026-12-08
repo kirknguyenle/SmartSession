@@ -32,3 +32,5 @@ Because `index.html` includes built-in `?manifest=` URL discovery (`autoDiscover
 
 ```text
 https://kirknguyenle.github.io/SmartSession/?manifest=https://kirknguyenle.github.io/GF_Pilots_1/course-manifest.json
+
+Merge Push
